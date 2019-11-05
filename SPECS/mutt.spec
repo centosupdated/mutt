@@ -20,7 +20,7 @@
 Summary: A text mode mail user agent
 Name: mutt
 Version: 1.10.1
-Release: 1%{?dist}
+Release: 2%{?dist}
 Epoch: 5
 # The entire source code is GPLv2+ except
 # pgpewrap.c setenv.c sha1.c wcwidth.c which are Public Domain
@@ -38,6 +38,25 @@ Patch8: mutt-1.5.23-system_certs.patch
 Patch9: mutt-1.9.0-ssl_ciphers.patch
 Patch10: mutt-1.9.4-lynx_no_backscapes.patch
 Patch12: mutt-1.9.5-nodotlock.patch
+
+# Coverity patches
+# https://cov01.lab.eng.brq.redhat.com/el8-results/el8/mutt-1.9.3-1.el8+7/scan-results-imp.html
+Patch101: mutt-1.10.1-mutt-1.9.3-1_coverity_17.patch
+Patch102: mutt-1.10.1-mutt-1.9.3-1_coverity_76.patch
+Patch103: mutt-1.10.1-mutt-1.9.3-1_coverity_81_82_83.patch
+Patch104: mutt-1.10.1-mutt-1.9.3-1_coverity_86.patch
+Patch105: mutt-1.10.1-mutt-1.9.3-1_coverity_87.patch
+Patch106: mutt-1.10.1-mutt-1.9.3-1_coverity_88_89.patch
+Patch107: mutt-1.10.1-mutt-1.9.3-1_coverity_120_121.patch
+Patch108: mutt-1.10.1-mutt-1.9.3-1_coverity_159_160.patch
+Patch110: mutt-1.10.1-mutt-1.9.3-1_coverity_161.patch
+Patch111: mutt-1.10.1-mutt-1.9.3-1_coverity_166.patch
+Patch112: mutt-1.10.1-mutt-1.9.3-1_coverity_174.patch
+Patch113: mutt-1.10.1-mutt-1.9.3-1_coverity_181.patch
+Patch114: mutt-1.10.1-mutt-1.9.3-1_coverity_187_188_189_190.patch
+Patch115: mutt-1.10.1-mutt-1.9.3-1_coverity_197.patch
+Patch116: mutt-1.10.1-mutt-1.9.3-1_coverity_199_200_201.patch
+
 Url: http://www.mutt.org
 Requires: mailcap, urlview
 BuildRequires:  gcc
@@ -90,6 +109,22 @@ autoreconf --install
 %patch3 -p1 -b .syncdebug
 %patch8 -p1 -b .system_certs
 %patch9 -p1 -b .ssl_ciphers
+
+%patch101 -p1 -b .mutt-1.9.3-1_coverity_17
+%patch102 -p1 -b .mutt-1.9.3-1_coverity_76
+%patch103 -p1 -b .mutt-1.9.3-1_coverity_81_82_83
+%patch104 -p1 -b .mutt-1.9.3-1_coverity_86
+%patch105 -p1 -b .mutt-1.9.3-1_coverity_87
+%patch106 -p1 -b .mutt-1.9.3-1_coverity_88_89
+%patch107 -p1 -b .mutt-1.9.3-1_coverity_120_121
+%patch108 -p1 -b .mutt-1.9.3-1_coverity_159_160
+%patch110 -p1 -b .mutt-1.9.3-1_coverity_161
+%patch111 -p1 -b .mutt-1.9.3-1_coverity_166
+%patch112 -p1 -b .mutt-1.9.3-1_coverity_174
+%patch113 -p1 -b .mutt-1.9.3-1_coverity_181
+%patch114 -p1 -b .mutt-1.9.3-1_coverity_187_188_189_190.patch
+%patch115 -p1 -b .mutt-1.9.3-1_coverity_197
+%patch116 -p1 -b .mutt-1.9.3-1_coverity_199_200_201
 
 sed -i -r 's/`$GPGME_CONFIG --libs`/"\0 -lgpg-error"/' configure
 
@@ -204,6 +239,10 @@ ln -sf ./muttrc.5 %{buildroot}%{_mandir}/man5/muttrc.local.5
 
 
 %changelog
+* Thu Jun 13 2019 Matej Mužila <mmuzila@redhat.com> - 5:1.10.1-2
+- Fix Coverity issues
+- Resolves: #1602622
+
 * Tue Jul 17 2018 Matej Mužila <mmuzila@redhat.com> - 5:1.10.1-1
 - Upgrade to 1.10.1
 
