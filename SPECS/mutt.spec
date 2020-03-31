@@ -16,7 +16,7 @@
 Summary: A text mode mail user agent
 Name: mutt
 Version: 1.5.21
-Release: 28%{?dist}
+Release: 29%{?dist}
 Epoch: 5
 # The entire source code is GPLv2+ except
 # pgpewrap.c setenv.c sha1.c wcwidth.c which are Public Domain
@@ -46,6 +46,7 @@ Patch20: mutt-1.5.20-domainname.patch
 Patch21: mutt-1.5.20-system_certs.patch
 Patch22: mutt-1.5.21-cve-2018-14354_cve-2018-14357.patch
 Patch23: mutt-1.5.21-cve-2018-14362.patch
+Patch24: mutt-1.5.21-cve-2018-14355.patch
 
 
 Url: http://www.mutt.org/
@@ -105,6 +106,7 @@ for selecting groups of messages.
 %patch21 -p1 -b .system_certs
 %patch22 -p1 -b .cve-2018-14354_cve-2018-14357
 %patch23 -p1 -b .cve-2018-14362
+%patch24 -p1 -b .cve-2018-14355
 
 sed -i.gpgerror 's/`$GPGME_CONFIG --libs`/"\0 -lgpg-error"/' configure
 
@@ -191,6 +193,11 @@ ln -sf ./muttrc.5 $RPM_BUILD_ROOT%{_mandir}/man5/muttrc.local.5
 %{_mandir}/man5/muttrc.*
 
 %changelog
+* Mon Aug 26 2019 Matej Muzila <mmuzila@redhat.com> - 5:1.5.21-29
+- Fix IMAP header caching path traversal vulnerability
+- Resolves: #1608011
+- Resolves: CVE-2018-14355
+
 * Thu Jul 26 2018 Matej Mužila <mmuzila@redhat.com> - 5:1.5.21-28
 - Resolves: CVE-2018-14354 CVE-2018-14357 CVE-2018-14362
 
