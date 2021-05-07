@@ -19,7 +19,7 @@
 
 Summary: A text mode mail user agent
 Name: mutt
-Version: 2.0.6
+Version: 2.0.7
 Release: 1%{?dist}
 Epoch: 5
 # The entire source code is GPLv2+ except
@@ -224,6 +224,11 @@ ln -sf ./muttrc.5 %{buildroot}%{_mandir}/man5/muttrc.local.5
 
 
 %changelog
+* Wed May 5 2021 Filip Januš <fjanus@redhat.com> - 5:2.0.7-1
+- Upgrade to v2.0.7
+- New bug fix release
+- Resolves: #1912614
+
 * Thu Apr 8 2021 Filip Januš <fjanus@redhat.com> - 5:2.0.6-1
 - Upgrade to v2.0.6
 - Resolves: #1912614
