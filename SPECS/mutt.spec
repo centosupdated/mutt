@@ -19,8 +19,8 @@
 
 Summary: A text mode mail user agent
 Name: mutt
-Version: 1.10.1
-Release: 2%{?dist}
+Version: 2.0.7
+Release: 1%{?dist}
 Epoch: 5
 # The entire source code is GPLv2+ except
 # pgpewrap.c setenv.c sha1.c wcwidth.c which are Public Domain
@@ -38,33 +38,23 @@ Patch8: mutt-1.5.23-system_certs.patch
 Patch9: mutt-1.9.0-ssl_ciphers.patch
 Patch10: mutt-1.9.4-lynx_no_backscapes.patch
 Patch12: mutt-1.9.5-nodotlock.patch
-
+# Fixs compatibility with previous versions
+Patch13: mutt_disable_ssl_enforce.patch
 # Coverity patches
 # https://cov01.lab.eng.brq.redhat.com/el8-results/el8/mutt-1.9.3-1.el8+7/scan-results-imp.html
-Patch101: mutt-1.10.1-mutt-1.9.3-1_coverity_17.patch
-Patch102: mutt-1.10.1-mutt-1.9.3-1_coverity_76.patch
-Patch103: mutt-1.10.1-mutt-1.9.3-1_coverity_81_82_83.patch
-Patch104: mutt-1.10.1-mutt-1.9.3-1_coverity_86.patch
-Patch105: mutt-1.10.1-mutt-1.9.3-1_coverity_87.patch
-Patch106: mutt-1.10.1-mutt-1.9.3-1_coverity_88_89.patch
-Patch107: mutt-1.10.1-mutt-1.9.3-1_coverity_120_121.patch
-Patch108: mutt-1.10.1-mutt-1.9.3-1_coverity_159_160.patch
-Patch110: mutt-1.10.1-mutt-1.9.3-1_coverity_161.patch
 Patch111: mutt-1.10.1-mutt-1.9.3-1_coverity_166.patch
-Patch112: mutt-1.10.1-mutt-1.9.3-1_coverity_174.patch
-Patch113: mutt-1.10.1-mutt-1.9.3-1_coverity_181.patch
-Patch114: mutt-1.10.1-mutt-1.9.3-1_coverity_187_188_189_190.patch
-Patch115: mutt-1.10.1-mutt-1.9.3-1_coverity_197.patch
-Patch116: mutt-1.10.1-mutt-1.9.3-1_coverity_199_200_201.patch
+Patch112: mutt-1.10.1-mutt-1.9.3-1_coverity_181.patch
+Patch113: mutt-1.10.1-mutt-1.9.3-1_coverity_187_188_189_190.patch
 
 Url: http://www.mutt.org
 Requires: mailcap, urlview
-BuildRequires:  gcc
+BuildRequires:  gcc, make
 BuildRequires: ncurses-devel, gettext, automake
 # manual generation
 BuildRequires: /usr/bin/xsltproc, docbook-style-xsl, perl-interpreter
 BuildRequires: perl-generators
 BuildRequires: lynx
+BuildRequires: docbook2X
 
 %if %{with hcache}
 %{?with_tokyocabinet:BuildRequires: tokyocabinet-devel}
@@ -109,22 +99,11 @@ autoreconf --install
 %patch3 -p1 -b .syncdebug
 %patch8 -p1 -b .system_certs
 %patch9 -p1 -b .ssl_ciphers
+%patch13 -p1
 
-%patch101 -p1 -b .mutt-1.9.3-1_coverity_17
-%patch102 -p1 -b .mutt-1.9.3-1_coverity_76
-%patch103 -p1 -b .mutt-1.9.3-1_coverity_81_82_83
-%patch104 -p1 -b .mutt-1.9.3-1_coverity_86
-%patch105 -p1 -b .mutt-1.9.3-1_coverity_87
-%patch106 -p1 -b .mutt-1.9.3-1_coverity_88_89
-%patch107 -p1 -b .mutt-1.9.3-1_coverity_120_121
-%patch108 -p1 -b .mutt-1.9.3-1_coverity_159_160
-%patch110 -p1 -b .mutt-1.9.3-1_coverity_161
 %patch111 -p1 -b .mutt-1.9.3-1_coverity_166
-%patch112 -p1 -b .mutt-1.9.3-1_coverity_174
-%patch113 -p1 -b .mutt-1.9.3-1_coverity_181
-%patch114 -p1 -b .mutt-1.9.3-1_coverity_187_188_189_190.patch
-%patch115 -p1 -b .mutt-1.9.3-1_coverity_197
-%patch116 -p1 -b .mutt-1.9.3-1_coverity_199_200_201
+%patch112 -p1 -b .mutt-1.9.3-1_coverity_181
+%patch113 -p1 -b .mutt-1.9.3-1_coverity_187_188_189_190.patch
 
 sed -i -r 's/`$GPGME_CONFIG --libs`/"\0 -lgpg-error"/' configure
 
@@ -176,7 +155,8 @@ rm -f mutt_ssl.c
     %{?with_sidebar: --enable-sidebar} \
     --with-docdir=%{_pkgdocdir}
 
-make %{?_smp_mflags}
+#make %{?_smp_mflags}
+%make_build
 
 # remove unique id in manual.html because multilib conflicts
 sed -i -r 's/<a id="id[a-z0-9]\+">/<a id="id">/g' doc/manual.html
@@ -213,6 +193,10 @@ rm -f %{buildroot}%{_mandir}/man5/mbox.5*
 rm -f %{buildroot}%{_mandir}/man5/mmdf.5*
 rm -rf %{buildroot}%{_pkgdocdir}
 
+# remove /usr/share/info/dir
+# prevents adding dir file without installed info utility
+rm %{buildroot}%{_infodir}/dir
+
 # provide muttrc.local(5): the same as muttrc(5)
 ln -sf ./muttrc.5 %{buildroot}%{_mandir}/man5/muttrc.local.5
 
@@ -228,17 +212,27 @@ ln -sf ./muttrc.5 %{buildroot}%{_mandir}/man5/muttrc.local.5
 %config(noreplace) %{_sysconfdir}/Muttrc
 %config(noreplace) %{_sysconfdir}/Muttrc.local
 %{_bindir}/mutt
-%{_bindir}/pgpring
+%{_bindir}/mutt_pgpring
 %{_bindir}/pgpewrap
 %{_bindir}/smime_keys
 %{_mandir}/man1/mutt.*
 %{_mandir}/man1/smime_keys.*
-%{_mandir}/man1/pgpring.*
+%{_mandir}/man1/mutt_pgpring.*
 %{_mandir}/man1/pgpewrap.*
 %{_mandir}/man5/muttrc.*
+%{_infodir}/mutt.info.*
 
 
 %changelog
+* Wed May 5 2021 Filip Januš <fjanus@redhat.com> - 5:2.0.7-1
+- Upgrade to v2.0.7
+- New bug fix release
+- Resolves: #1912614
+
+* Thu Apr 8 2021 Filip Januš <fjanus@redhat.com> - 5:2.0.6-1
+- Upgrade to v2.0.6
+- Resolves: #1912614
+
 * Thu Jun 13 2019 Matej Mužila <mmuzila@redhat.com> - 5:1.10.1-2
 - Fix Coverity issues
 - Resolves: #1602622
