@@ -20,7 +20,7 @@
 Summary: A text mode mail user agent
 Name: mutt
 Version: 2.0.7
-Release: 1%{?dist}
+Release: 2%{?dist}
 Epoch: 5
 # The entire source code is GPLv2+ except
 # pgpewrap.c setenv.c sha1.c wcwidth.c which are Public Domain
@@ -40,6 +40,8 @@ Patch10: mutt-1.9.4-lynx_no_backscapes.patch
 Patch12: mutt-1.9.5-nodotlock.patch
 # Fixs compatibility with previous versions
 Patch13: mutt_disable_ssl_enforce.patch
+Patch14: mutt-2.0.7-cve-2022-1328.patch
+
 # Coverity patches
 # https://cov01.lab.eng.brq.redhat.com/el8-results/el8/mutt-1.9.3-1.el8+7/scan-results-imp.html
 Patch111: mutt-1.10.1-mutt-1.9.3-1_coverity_166.patch
@@ -100,6 +102,7 @@ autoreconf --install
 %patch8 -p1 -b .system_certs
 %patch9 -p1 -b .ssl_ciphers
 %patch13 -p1
+%patch14 -p1 -b .cve-2022-1328
 
 %patch111 -p1 -b .mutt-1.9.3-1_coverity_166
 %patch112 -p1 -b .mutt-1.9.3-1_coverity_181
@@ -224,6 +227,9 @@ ln -sf ./muttrc.5 %{buildroot}%{_mandir}/man5/muttrc.local.5
 
 
 %changelog
+* Thu Jul 21 2022 Matej Mužila <mmuzila@redhat.com> - 5:2.0.7-2
+- Fix CVE-2022-1328 (#2109247)
+
 * Wed May 5 2021 Filip Januš <fjanus@redhat.com> - 5:2.0.7-1
 - Upgrade to v2.0.7
 - New bug fix release
