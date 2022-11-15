@@ -19,7 +19,7 @@
 
 Summary: A text mode mail user agent
 Name: mutt
-Version: 2.1.5
+Version: 2.2.6
 Release: 1%{?dist}
 Epoch: 5
 # The entire source code is GPLv2+ except
@@ -212,6 +212,10 @@ ln -sf ./muttrc.5 %{buildroot}%{_mandir}/man5/muttrc.local.5
 
 
 %changelog
+* Mon Jul 25 2022 Matej Mužila <mmuzila@redhat.com> - 5:2.2.6-1
+- Rebase to upstream version 2.2.6
+  Resolves: CVE-2022-1328
+
 * Tue Jan 11 2022 Matej Mužila <mmuzila@redhat.com> - 5:2.1.5-1
 - Rebase to upstream version 2.1.5
   Resolves: rhbz#2032988 rhbz#1959896
